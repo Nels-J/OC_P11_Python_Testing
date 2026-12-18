@@ -1,7 +1,29 @@
-bin
-include
-lib
+# Environnement Python
+bin/
+include/
+lib/
 .Python
-tests/
+.venv/
+
+# Fichiers Python compilés
+__pycache__/
+*.py[cod]
+
+# Environnement et configuration locale
 .envrc
-__pycache__
+.env
+.env.*
+!.env.example
+.idea/
+
+# Outils de développement
+.ruff_cache/
+.pytest_cache/
+
+# Couverture de tests
+.coverage
+.coverage.*
+htmlcov/
+
+# Fichiers système
+.DS_Store

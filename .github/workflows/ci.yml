@@ -52,4 +52,4 @@ jobs:
         run: uv run ruff check .  # Check for linting issues in the codebase using ruff
 
       - name: Run tests
-        run: uv run pytest -v  # Run tests using pytest with verbose output
+        run: uv run python -m pytest -v  # Run tests using pytest with verbose output

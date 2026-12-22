@@ -28,9 +28,17 @@ def index():
 
 
 @app.route('/showSummary', methods=['POST'])
-def showSummary():
-    club = [club for club in clubs if club['email'] == request.form['email']][0]
-    return render_template('welcome.html', club=club, competitions=competitions)
+# QA: camelCase function name changed to snake_case for consistency with Python naming conventions
+def show_summary():
+
+    club = [club for club in clubs if club['email'] == request.form['email']]
+
+    # QA: Added check for empty club list to handle unknown email case
+    if not club:
+        flash("Sorry, that email wasn't found.")
+        return redirect(url_for('index'))
+
+    return render_template('welcome.html', club=club[0], competitions=competitions)
 
 
 @app.route('/book/<competition>/<club>')

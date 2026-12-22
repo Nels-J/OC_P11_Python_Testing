@@ -53,12 +53,12 @@ def book(competition, club):
 
 
 @app.route('/purchasePlaces', methods=['POST'])
-# QA: camelCase function name changed to snake_case for consistency with Python naming conventions
 def purchase_places():
     competition = [c for c in competitions if c['name'] == request.form['competition']][0]
     club = [c for c in clubs if c['name'] == request.form['club']][0]
-    placesRequired = int(request.form['places'])
-    competition['numberOfPlaces'] = int(competition['numberOfPlaces']) - placesRequired
+    # QA: refactor rename variable to snake_case for consistency with Python naming conventions
+    places_required = int(request.form['places'])
+    competition['numberOfPlaces'] = int(competition['numberOfPlaces']) - places_required
     flash('Great-booking complete!')
     return render_template('welcome.html', club=club, competitions=competitions)
 

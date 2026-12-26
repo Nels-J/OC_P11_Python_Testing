@@ -1,4 +1,71 @@
+import pytest
+
 import server
+
+
+@pytest.fixture
+def reset_data():
+    # Sauvegarder les données initiales
+    original_clubs = [club.copy() for club in server.clubs]
+    original_competitions = [competition.copy() for competition in server.competitions]
+
+    yield
+
+    # Restaurer les données initiales
+    server.clubs[:] = original_clubs
+    server.competitions[:] = original_competitions
+
+
+# Test purchasePlace route - happy path
+def test_purchase_place_with_sufficient_points(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    iron_temple = next(club for club in server.clubs if club['name'] == 'Iron Temple')
+    fall_classic = next(competition for competition in server.competitions if competition['name'] == 'Fall Classic')
+
+    iron_temple['points'] = '4'
+    fall_classic['numberOfPlaces'] = '13'
+
+    assert iron_temple['points'] == '4'
+    assert fall_classic['numberOfPlaces'] == '13'
+
+    # Act
+    response = client.post(
+        '/purchasePlaces',
+        data={'competition': 'Fall Classic', 'club': 'Iron Temple', 'places': 4},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert b'Great-booking complete!' in response.data
+    assert iron_temple['points'] == '4'
+    assert fall_classic['numberOfPlaces'] == 9
+
+
+# Test purchasePlace route - sad path
+def test_purchase_place_with_insufficient_points(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    iron_temple = next(club for club in server.clubs if club['name'] == 'Iron Temple')
+    fall_classic = next(competition for competition in server.competitions if competition['name'] == 'Fall Classic')
+
+    iron_temple['points'] = '4'
+    fall_classic['numberOfPlaces'] = '13'
+
+    assert iron_temple['points'] == '4'
+    assert fall_classic['numberOfPlaces'] == '13'
+
+    # Act
+    response = client.post(
+        '/purchasePlaces',
+        data={'competition': 'Fall Classic', 'club': 'Iron Temple', 'places': 5},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert b'You do not have enough points to book this number of places.' in response.data
+    assert iron_temple['points'] == '4'
+    assert fall_classic['numberOfPlaces'] == '13'
 
 
 # Test showSummary route - sad path

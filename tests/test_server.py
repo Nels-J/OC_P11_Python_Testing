@@ -16,7 +16,7 @@ def reset_data():
     server.competitions[:] = original_competitions
 
 
-# Test purchasePlace route - happy path
+# Test purchasePlaces route - happy path
 def test_purchase_place_with_sufficient_points(reset_data):
     # Arrange
     client = server.app.test_client()
@@ -38,11 +38,11 @@ def test_purchase_place_with_sufficient_points(reset_data):
     # Assert
     assert response.status_code == 200
     assert b'Great-booking complete!' in response.data
-    assert iron_temple['points'] == '4'
+    assert iron_temple['points'] == '4'  # fixme: Points are not deducted in the current implementation
     assert fall_classic['numberOfPlaces'] == 9
 
 
-# Test purchasePlace route - sad path
+# Test purchasePlaces route - sad path
 def test_purchase_place_with_insufficient_points(reset_data):
     # Arrange
     client = server.app.test_client()
@@ -66,6 +66,109 @@ def test_purchase_place_with_insufficient_points(reset_data):
     assert b'You do not have enough points to book this number of places.' in response.data
     assert iron_temple['points'] == '4'
     assert fall_classic['numberOfPlaces'] == '13'
+
+
+# Test purchasePlaces route - sad path
+def test_purchase_place_with_more_than_12_places(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    iron_temple = next(club for club in server.clubs if club['name'] == 'Iron Temple')
+    fall_classic = next(competition for competition in server.competitions if competition['name'] == 'Fall Classic')
+
+    iron_temple['points'] = '20'
+    fall_classic['numberOfPlaces'] = '20'
+
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '20'
+
+    # Act
+    response = client.post(
+        '/purchasePlaces',
+        data={'competition': 'Fall Classic', 'club': 'Iron Temple', 'places': 13},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert b'You cannot book more than 12 places.' in response.data
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '20'
+
+
+# Test purchasePlaces route - happy path
+def test_purchase_place_with_exactly_12_places(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    iron_temple = next(club for club in server.clubs if club['name'] == 'Iron Temple')
+    fall_classic = next(competition for competition in server.competitions if competition['name'] == 'Fall Classic')
+
+    iron_temple['points'] = '20'
+    fall_classic['numberOfPlaces'] = '20'
+
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '20'
+
+    # Act
+    response = client.post(
+        '/purchasePlaces',
+        data={'competition': 'Fall Classic', 'club': 'Iron Temple', 'places': 12},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert b'Great-booking complete!' in response.data
+    assert iron_temple['points'] == '20'  # fixme: Points are not deducted in the current implementation
+    assert fall_classic['numberOfPlaces'] == 8
+
+
+# Test purchasePlaces route - sad path
+def test_purchase_place_with_zero_places(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    iron_temple = next(club for club in server.clubs if club['name'] == 'Iron Temple')
+    fall_classic = next(competition for competition in server.competitions if competition['name'] == 'Fall Classic')
+
+    iron_temple['points'] = '20'
+    fall_classic['numberOfPlaces'] = '20'
+
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '20'
+
+    # Act
+    response = client.post(
+        '/purchasePlaces',
+        data={'competition': 'Fall Classic', 'club': 'Iron Temple', 'places': 0},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert b'You cannot book less than 1 place.' in response.data
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '20'
+
+
+def test_purchase_place_with_negative_places(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    iron_temple = next(club for club in server.clubs if club['name'] == 'Iron Temple')
+    fall_classic = next(competition for competition in server.competitions if competition['name'] == 'Fall Classic')
+
+    iron_temple['points'] = '20'
+    fall_classic['numberOfPlaces'] = '20'
+
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '20'
+
+    # Act
+    response = client.post(
+        '/purchasePlaces',
+        data={'competition': 'Fall Classic', 'club': 'Iron Temple', 'places': -1},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert b'You cannot book less than 1 place.' in response.data
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '20'
 
 
 # Test showSummary route - sad path

@@ -58,6 +58,14 @@ def purchase_places():
     club = [c for c in clubs if c['name'] == request.form['club']][0]
     places_required = int(request.form['places'])
 
+    if places_required <= 0:
+        flash('You cannot book less than 1 place.')
+        return render_template('welcome.html', club=club, competitions=competitions)
+
+    if places_required > 12:
+        flash('You cannot book more than 12 places.')
+        return render_template('welcome.html', club=club, competitions=competitions)
+
     if places_required > int(club['points']):
         flash('You do not have enough points to book this number of places.')
         return render_template('welcome.html', club=club, competitions=competitions)

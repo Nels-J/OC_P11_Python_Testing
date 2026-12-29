@@ -133,6 +133,32 @@ def test_purchase_place_with_insufficient_points(reset_data):
 
 
 # Test purchasePlaces route - sad path
+def test_purchase_place_with_insufficient_competition_places(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    iron_temple = next(club for club in server.clubs if club['name'] == 'Iron Temple')
+    fall_classic = next(competition for competition in server.competitions if competition['name'] == 'Fall Classic')
+
+    iron_temple['points'] = '20'
+    fall_classic['numberOfPlaces'] = '4'
+
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '4'
+
+    # Act
+    response = client.post(
+        '/purchasePlaces',
+        data={'competition': 'Fall Classic', 'club': 'Iron Temple', 'places': 5},
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert b'Sorry, we do not have enough places available for this competition.' in response.data
+    assert iron_temple['points'] == '20'
+    assert fall_classic['numberOfPlaces'] == '4'
+
+
+# Test purchasePlaces route - sad path
 def test_purchase_place_with_more_than_12_places(reset_data):
     # Arrange
     client = server.app.test_client()

@@ -16,6 +16,70 @@ def reset_data():
     server.competitions[:] = original_competitions
 
 
+# Test book route - sad path
+def test_book_unknown_club_displays_error_message(reset_data):
+    # Arrange
+    client = server.app.test_client()
+
+    # Act
+    response = client.get('/book/Fall Classic/Unknown Club')
+
+    # Assert
+    assert response.status_code == 200
+    assert b'Something went wrong-please try again' in response.data
+    assert b'Booking' not in response.data  # Ensure that the booking page is not displayed for unknown clubs
+
+
+# Test book route - sad path
+def test_book_past_competition_displays_error_message(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    past_competition = next(
+        competition for competition in server.competitions if competition['name'] == 'Spring Festival'
+    )
+    past_competition['date'] = '2022-03-27 10:00:00'  # Set a past date for the competition
+
+    # Act
+    response = client.get('/book/Spring Festival/Iron Temple')
+
+    # Assert
+    assert response.status_code == 200
+    assert b'You cannot book places for past competitions.' in response.data
+    assert b'Booking' not in response.data  # Ensure that the booking page is not displayed for past competitions
+
+
+# Test book route - sad path
+def test_book_unknown_competition_displays_error_message(reset_data):
+    # Arrange
+    client = server.app.test_client()
+
+    # Act
+    response = client.get('/book/Unknown Competition/Iron Temple')
+
+    # Assert
+    assert response.status_code == 200
+    assert b'Something went wrong-please try again' in response.data
+    assert b'Booking' not in response.data  # Ensure that the booking page is not displayed for unknown competitions
+
+
+# Test book route - happy path
+def test_book_future_competition_displays_booking_page(reset_data):
+    # Arrange
+    client = server.app.test_client()
+    future_competition = next(
+        competition for competition in server.competitions if competition['name'] == 'Fall Classic'
+    )
+
+    future_competition['date'] = '2030-10-22 13:30:00'
+
+    # Act
+    response = client.get('/book/Fall Classic/Iron Temple')
+
+    # Assert
+    assert response.status_code == 200
+    assert b'Booking' in response.data
+
+
 # Test purchasePlaces route - happy path
 def test_purchase_place_with_sufficient_points(reset_data):
     # Arrange

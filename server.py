@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
@@ -43,13 +44,20 @@ def show_summary():
 
 @app.route('/book/<competition>/<club>')
 def book(competition, club):
-    foundClub = [c for c in clubs if c['name'] == club][0]
-    foundCompetition = [c for c in competitions if c['name'] == competition][0]
-    if foundClub and foundCompetition:
-        return render_template('booking.html', club=foundClub, competition=foundCompetition)
-    else:
+    found_club = next((c for c in clubs if c['name'] == club), None)
+    found_competition = next((c for c in competitions if c['name'] == competition), None)
+
+    if not found_competition or not found_club:
         flash('Something went wrong-please try again')
-        return render_template('welcome.html', club=club, competitions=competitions)
+        return render_template('welcome.html', club=found_club, competitions=competitions)
+
+    competition_date = datetime.strptime(found_competition['date'], '%Y-%m-%d %H:%M:%S')
+
+    if competition_date < datetime.now():
+        flash('You cannot book places for past competitions.')
+        return render_template('welcome.html', club=found_club, competitions=competitions)
+
+    return render_template('booking.html', club=found_club, competition=found_competition)
 
 
 @app.route('/purchasePlaces', methods=['POST'])

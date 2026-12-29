@@ -102,7 +102,7 @@ def test_purchase_place_with_sufficient_points(reset_data):
     # Assert
     assert response.status_code == 200
     assert b'Great-booking complete!' in response.data
-    assert iron_temple['points'] == '4'  # fixme: Points are not deducted in the current implementation
+    assert iron_temple['points'] == '0'
     assert fall_classic['numberOfPlaces'] == 9
 
 
@@ -180,7 +180,7 @@ def test_purchase_place_with_exactly_12_places(reset_data):
     # Assert
     assert response.status_code == 200
     assert b'Great-booking complete!' in response.data
-    assert iron_temple['points'] == '20'  # fixme: Points are not deducted in the current implementation
+    assert iron_temple['points'] == '8'
     assert fall_classic['numberOfPlaces'] == 8
 
 

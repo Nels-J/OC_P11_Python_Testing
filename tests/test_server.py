@@ -102,7 +102,7 @@ def test_purchase_place_with_sufficient_points(reset_data):
     # Assert
     assert response.status_code == 200
     assert b'Great-booking complete!' in response.data
-    assert iron_temple['points'] == '4'  # fixme: Points are not deducted in the current implementation
+    assert iron_temple['points'] == '0'
     assert fall_classic['numberOfPlaces'] == 9
 
 
@@ -180,7 +180,7 @@ def test_purchase_place_with_exactly_12_places(reset_data):
     # Assert
     assert response.status_code == 200
     assert b'Great-booking complete!' in response.data
-    assert iron_temple['points'] == '20'  # fixme: Points are not deducted in the current implementation
+    assert iron_temple['points'] == '8'
     assert fall_classic['numberOfPlaces'] == 8
 
 
@@ -237,26 +237,30 @@ def test_purchase_place_with_negative_places(reset_data):
 
 # Test showSummary route - sad path
 def test_show_summary_with_unknown_email_returns_error_message():
+    # Arrange
     client = server.app.test_client()
 
+    # Act
     response = client.post(
         '/showSummary',
         follow_redirects=True,  # Suivre redirections pour obtenir la réponse finale
         data={'email': 'unknown@example.com'},
     )
 
+    # Assert
     assert response.status_code == 200
     assert b'Sorry, that email wasn&#39;t found.' in response.data
 
 
 # Test showSummary route - happy path
 def test_show_summary_with_known_email_returns_welcome_page():
+    # Arrange
     client = server.app.test_client()
-
-    # Utiliser un email connu pour le test
     known_email = 'john@simplylift.co'
 
+    # Act
     response = client.post('/showSummary', data={'email': known_email})
 
+    # Assert
     assert response.status_code == 200
     assert b'john@simplylift.co' in response.data
